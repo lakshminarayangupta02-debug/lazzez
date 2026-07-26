@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lazeez Fast Food Corner — Gurh, Rewa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@300;400;500;600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --board: #23231F;
+    --board-2: #2B2B25;
+    --chalk: #F4EFE3;
+    --mustard: #F5B942;
+    --tomato: #D64545;
+    --leaf: #6FA35B;
+    --muted: #B9B29E;
+    --line: rgba(244,239,227,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--board);
+    color:var(--chalk);
+    font-family:'Poppins', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  .marker{font-family:'Permanent Marker', cursive;}
+  .baloo{font-family:'Baloo 2', sans-serif;}
+
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--mustard); outline-offset:3px;}
+
+  /* ---------- texture ---------- */
+  body::before{
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:radial-gradient(rgba(244,239,227,0.03) 1px, transparent 1px);
+    background-size:4px 4px;
+    opacity:0.5;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 6%;
+    background:linear-gradient(to bottom, rgba(35,35,31,0.97), rgba(35,35,31,0));
+  }
+  nav.scrolled{ background:rgba(35,35,31,0.95); border-bottom:1px solid var(--line);}
+  .logo{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.4rem; letter-spacing:0.01em;}
+  .logo span{ color:var(--mustard);}
+  .nav-links{ display:flex; gap:34px; font-size:0.85rem; font-weight:500; text-transform:uppercase; letter-spacing:0.06em;}
+  .nav-links a{ position:relative; opacity:0.85;}
+  .nav-links a:hover{opacity:1; color:var(--mustard);}
+  .nav-cta{
+    background:var(--tomato); color:var(--chalk); padding:10px 20px; border-radius:30px; font-size:0.8rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:0.05em; transition:all 0.25s ease;
+  }
+  .nav-cta:hover{ background:#E85555; transform:translateY(-2px);}
+  .burger{display:none; font-size:1.5rem; background:none; border:none; color:var(--chalk); cursor:pointer;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:120px 6% 60px;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(214,69,69,0.18), transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(245,185,66,0.14), transparent 55%),
+      var(--board);
+  }
+  .steam{ position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+  .puff{
+    position:absolute; bottom:8%; border-radius:50%;
+    background:radial-gradient(circle, rgba(244,239,227,0.35), transparent 70%);
+    filter:blur(2px);
+    animation:float linear infinite;
+    opacity:0;
+  }
+  @keyframes float{
+    0%{ transform:translateY(0) scale(0.6); opacity:0;}
+    15%{opacity:0.6;}
+    70%{opacity:0.3;}
+    100%{ transform:translateY(-70vh) scale(1.4); opacity:0;}
+  }
+  .signboard{
+    display:inline-block; border:3px solid var(--mustard); border-radius:6px; padding:10px 24px;
+    transform:rotate(-2deg); margin-bottom:30px; background:rgba(245,185,66,0.06);
+  }
+  .signboard span{ font-family:'Permanent Marker', cursive; font-size:0.95rem; color:var(--mustard); letter-spacing:0.05em;}
+  .hero h1{
+    font-family:'Baloo 2', sans-serif; font-weight:800;
+    font-size:clamp(2.8rem, 8.5vw, 6.5rem); line-height:0.98; z-index:2;
+  }
+  .hero h1 .pop{ color:var(--tomato); display:inline-block; transform:rotate(-3deg);}
+  .hero p{
+    max-width:520px; margin:26px auto 0; color:var(--muted); font-size:1.05rem; line-height:1.7; z-index:2;
+  }
+  .hero-ctas{ display:flex; gap:16px; margin-top:40px; z-index:2; flex-wrap:wrap; justify-content:center;}
+  .btn{
+    padding:15px 32px; font-size:0.85rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; border-radius:30px;
+    transition:all 0.25s ease; display:inline-block;
+  }
+  .btn-solid{ background:var(--mustard); color:var(--board);}
+  .btn-solid:hover{ background:#FFC968; transform:translateY(-2px);}
+  .btn-ghost{ border:2px solid var(--chalk); color:var(--chalk);}
+  .btn-ghost:hover{ border-color:var(--mustard); color:var(--mustard);}
+
+  .price-tag{
+    position:absolute; top:26%; right:8%; font-family:'Permanent Marker', cursive; color:var(--leaf);
+    font-size:1rem; transform:rotate(8deg); z-index:2; display:none;
+  }
+  @media(min-width:900px){ .price-tag{display:block;} }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding:110px 6%; position:relative; z-index:1;}
+  .section-head{ max-width:620px; margin-bottom:60px;}
+  .tag{ font-family:'Permanent Marker', cursive; color:var(--tomato); font-size:1rem; margin-bottom:14px; display:inline-block; transform:rotate(-2deg);}
+  .section-head h2{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:clamp(2rem, 4.2vw, 3.1rem); line-height:1.1;}
+  .section-head h2 .hl{ color:var(--mustard);}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center;}
+  .about-copy p{ color:var(--muted); line-height:1.85; font-size:1.02rem; margin-bottom:18px;}
+  .about-visual{
+    aspect-ratio:1/1; border-radius:12px; border:3px dashed var(--line); position:relative;
+    background:linear-gradient(150deg,#3A2A1E,#23231F 70%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .badge-circle{
+    width:65%; aspect-ratio:1/1; border-radius:50%; border:3px solid var(--mustard);
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;
+    transform:rotate(-6deg);
+  }
+  .badge-circle .marker{ color:var(--mustard); font-size:1.2rem; line-height:1.3;}
+  .stat-row{ display:flex; gap:44px; margin-top:36px;}
+  .stat .num{ font-family:'Baloo 2', sans-serif; font-size:2.1rem; font-weight:800; color:var(--tomato);}
+  .stat .lbl{ font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-top:4px;}
+
+  /* ---------- MENU ---------- */
+  .menu-wrap{ background:var(--board-2); border-radius:10px; border:1px solid var(--line); overflow:hidden;}
+  .menu-tabs{ display:flex; border-bottom:1px solid var(--line); overflow-x:auto;}
+  .menu-tab{
+    padding:18px 26px; font-size:0.82rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; white-space:nowrap;
+    color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; transition:all 0.2s ease; background:none; border-top:none; border-left:none; border-right:none; font-family:'Poppins';
+  }
+  .menu-tab.active, .menu-tab:hover{ color:var(--mustard); border-bottom-color:var(--tomato);}
+  .menu-panel{ display:none; padding:44px; }
+  .menu-panel.active{ display:block; animation:fadeIn 0.4s ease;}
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .menu-item{
+    display:flex; justify-content:space-between; align-items:baseline; gap:20px;
+    padding:20px 0; border-bottom:1px dashed var(--line);
+  }
+  .menu-item:last-child{ border-bottom:none;}
+  .menu-item-name{ font-family:'Baloo 2', sans-serif; font-weight:600; font-size:1.2rem;}
+  .menu-item-name .spice{ color:var(--tomato); font-size:0.85rem; margin-left:6px;}
+  .menu-item-desc{ color:var(--muted); font-size:0.88rem; margin-top:5px; max-width:400px; line-height:1.5;}
+  .menu-item-price{ font-family:'Baloo 2', sans-serif; font-weight:700; color:var(--mustard); font-size:1.05rem; white-space:nowrap;}
+
+  /* ---------- GALLERY ---------- */
+  .gallery-grid{ display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:170px; gap:12px;}
+  .gallery-grid div{ border-radius:8px; border:1px solid var(--line);}
+  .g1{grid-column:span 2; grid-row:span 2; background:linear-gradient(135deg,#D64545,#7A2222);}
+  .g2{background:linear-gradient(135deg,#F5B942,#8A6416);}
+  .g3{background:linear-gradient(135deg,#6FA35B,#2E4626);}
+  .g4{grid-column:span 2; background:linear-gradient(135deg,#3A2A1E,#23231F);}
+  .g5{background:linear-gradient(135deg,#B9B29E,#4A4638); opacity:0.6;}
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testi-track{ display:flex; gap:26px; overflow-x:auto; padding-bottom:10px;}
+  .testi-card{ min-width:320px; background:var(--board-2); border:1px solid var(--line); border-radius:10px; padding:32px;}
+  .testi-card .quote{ font-size:1.02rem; line-height:1.6; color:var(--chalk);}
+  .testi-card .who{ margin-top:20px; font-size:0.8rem; letter-spacing:0.04em; color:var(--mustard); font-weight:600; text-transform:uppercase;}
+
+  /* ---------- VISIT ---------- */
+  .visit-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:70px;}
+  .info-row{ display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--line); font-size:0.95rem;}
+  .info-row span:first-child{ color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; font-size:0.75rem;}
+  .map-box{
+    border-radius:10px; border:1px solid var(--line); background:linear-gradient(160deg, var(--board-2), var(--board));
+    display:flex; align-items:center; justify-content:center; min-height:300px; position:relative; overflow:hidden;
+  }
+  .map-box::before{
+    content:''; position:absolute; inset:0;
+    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:38px 38px; opacity:0.5;
+  }
+  .map-pin{ z-index:2; text-align:center;}
+  .map-pin .dot{ width:14px; height:14px; background:var(--tomato); border-radius:50%; margin:0 auto 12px; box-shadow:0 0 0 8px rgba(214,69,69,0.18);}
+
+  form{ display:flex; flex-direction:column; gap:14px; margin-top:26px;}
+  input, textarea{
+    background:var(--board-2); border:1px solid var(--line); color:var(--chalk); padding:14px 16px; font-family:'Poppins'; font-size:0.95rem; border-radius:8px;
+  }
+  input:focus, textarea:focus{ outline:none; border-color:var(--mustard);}
+  textarea{ resize:vertical; min-height:90px;}
+  .send-btn{ align-self:flex-start; border:none; cursor:pointer;}
+
+  footer{
+    padding:44px 6%; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px;
+    color:var(--muted); font-size:0.85rem; position:relative; z-index:1;
+  }
+  .foot-links{ display:flex; gap:22px;}
+  .foot-links a:hover{ color:var(--mustard);}
+
+  @media (max-width:860px){
+    .nav-links{ display:none;}
+    .burger{ display:block;}
+    .about-grid, .visit-grid{ grid-template-columns:1fr; gap:40px;}
+    .gallery-grid{ grid-template-columns:repeat(2,1fr);}
+    .g1{ grid-column:span 2;}
+    section{ padding:80px 6%;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">Lazeez <span>Fast Food Corner</span></div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#visit">Visit</a>
+  </div>
+  <a href="tel:+918109888789" class="nav-cta">Call &amp; Order</a>
+  <button class="burger" aria-label="Menu">☰</button>
+</nav>
+
+<section class="hero" id="top">
+  <div class="steam" id="steam"></div>
+  <div class="signboard"><span>MAIN MARKET, GURH · REWA (M.P.)</span></div>
+  <h1 class="baloo">Fast food that's<br>truly <span class="pop">lazeez.</span></h1>
+  <p>Hot-off-the-tawa rolls, burgers, chowmein &amp; shakes — made fresh to order, right in the heart of Gurh's Main Market.</p>
+  <div class="hero-ctas">
+    <a href="tel:+918109888789" class="btn btn-solid">Call: 81098 88789</a>
+    <a href="#menu" class="btn btn-ghost">See Menu</a>
+  </div>
+  <div class="price-tag">only ₹40 onwards!</div>
+</section>
+
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual">
+      <div class="badge-circle">
+        <div class="marker">Fresh.<br>Fast.<br>Lazeez.</div>
+      </div>
+    </div>
+    <div class="about-copy">
+      <span class="tag">Our Story</span>
+      <h2 class="baloo" style="margin-bottom:22px;">Gurh's favourite <span class="hl">corner stop</span></h2>
+      <p>Lazeez Fast Food Corner has been serving Gurh's Main Market with quick, tasty bites — from cheesy burgers and crispy rolls to steaming plates of chowmein and momos.</p>
+      <p>No fuss, no long wait — just hot food made fresh on the counter while you watch, at prices that make sense for everyday cravings.</p>
+      <p style="color:var(--mustard); font-weight:500;">— Jittu Gupta, Owner</p>
+      <div class="stat-row">
+        <div class="stat"><div class="num baloo">30+</div><div class="lbl">Menu Items</div></div>
+        <div class="stat"><div class="num baloo">₹40</div><div class="lbl">Starting Price</div></div>
+        <div class="stat"><div class="num baloo">15 min</div><div class="lbl">Avg. Order Time</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="section-head">
+    <span class="tag">The Menu</span>
+    <h2 class="baloo">Cheap eats, <span class="hl">big flavour.</span></h2>
+  </div>
+  <div class="menu-wrap">
+    <div class="menu-tabs" role="tablist">
+      <button class="menu-tab active" data-tab="burgers">Burgers &amp; Sandwiches</button>
+      <button class="menu-tab" data-tab="rolls">Rolls &amp; Momos</button>
+      <button class="menu-tab" data-tab="chinese">Chinese Corner</button>
+      <button class="menu-tab" data-tab="shakes">Shakes &amp; Drinks</button>
+    </div>
+
+    <div class="menu-panel active" data-panel="burgers">
+      <div class="menu-item"><div><div class="menu-item-name">Burger</div><div class="menu-item-desc">Classic veg burger with fresh veggies &amp; sauces.</div></div><div class="menu-item-price">₹60</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Cheese Burger</div><div class="menu-item-desc">Loaded with extra cheese &amp; house mayo.</div></div><div class="menu-item-price">₹80</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Cheese Pizza</div><div class="menu-item-desc">Fresh-baked pizza topped with cheese &amp; veggies.</div></div><div class="menu-item-price">₹100 onwards</div></div>
+    </div>
+
+    <div class="menu-panel" data-panel="rolls">
+      <div class="menu-item"><div><div class="menu-item-name">Momos</div><div class="menu-item-desc">Steamed momos served with red chilli dip.</div></div><div class="menu-item-price">Half ₹20 / Full ₹40</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Fried Momos</div><div class="menu-item-desc">Crispy fried momos tossed in tangy sauce.</div></div><div class="menu-item-price">Half ₹30 / Full ₹60</div></div>
+    </div>
+
+    <div class="menu-panel" data-panel="chinese">
+      <div class="menu-item"><div><div class="menu-item-name">Noodles</div><div class="menu-item-desc">Wok-tossed noodles with fresh vegetables.</div></div><div class="menu-item-price">Half ₹30 / Full ₹60</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Fried Rice</div><div class="menu-item-desc">Classic veg fried rice, wok-tossed to order.</div></div><div class="menu-item-price">Half ₹30 / Full ₹60</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Manchurian</div><div class="menu-item-desc">Fried veg balls tossed in a tangy Indo-Chinese sauce.</div></div><div class="menu-item-price">Half ₹30 / Full ₹60</div></div>
+    </div>
+
+    <div class="menu-panel" data-panel="shakes">
+      <div class="menu-item"><div><div class="menu-item-name">Oreo Shake</div><div class="menu-item-desc">Thick shake blended with crushed Oreo cookies.</div></div><div class="menu-item-price">₹80</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Cold Coffee</div><div class="menu-item-desc">Chilled &amp; frothy, topped with ice-cream.</div></div><div class="menu-item-price">₹60</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Masala Lemon Soda</div><div class="menu-item-desc">Fizzy, tangy &amp; refreshing.</div></div><div class="menu-item-price">₹30</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="section-head">
+    <span class="tag">Gallery</span>
+    <h2 class="baloo">A peek at the <span class="hl">counter.</span></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="g1" style="background-image:url('images/dukan.jpg'); background-size:cover; background-position:center;"></div>
+    <div class="g2" style="background-image:url('images/pizza.jpg'); background-size:cover; background-position:center;"></div>
+    <div class="g3" style="background-image:url('images/momos.jpg'); background-size:cover; background-position:center;"></div>
+    <div class="g4" style="background-image:url('images/mancuriyan.jpg'); background-size:cover; background-position:center;"></div>
+    <div class="g5" style="background-image:url('images/rice.jpg'); background-size:cover; background-position:center;"></div>
+  </div>
+  <div class="gallery-grid" style="grid-template-columns:1fr; margin-top:12px;">
+    <div style="height:220px; border-radius:8px; border:1px solid var(--line); background-image:url('images/fry_momos.jpg'); background-size:cover; background-position:center;"></div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="section-head">
+    <span class="tag">Customers Say</span>
+    <h2 class="baloo">Word around <span class="hl">the market.</span></h2>
+  </div>
+  <div class="testi-track">
+    <div class="testi-card"><div class="quote">"Best burger in Gurh, hands down. Always fresh, never soggy."</div><div class="who">— Rahul S.</div></div>
+    <div class="testi-card"><div class="quote">"Their chowmein and momos combo is my Sunday evening ritual now."</div><div class="who">— Priya D.</div></div>
+    <div class="testi-card"><div class="quote">"Quick service even when the market is packed. Great rates too."</div><div class="who">— Ankit V.</div></div>
+    <div class="testi-card"><div class="quote">"Cold coffee here is unmatched. My kids ask for it every week."</div><div class="who">— Sunita M.</div></div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="section-head">
+    <span class="tag">Visit Us</span>
+    <h2 class="baloo">Find us in <span class="hl">Main Market.</span></h2>
+  </div>
+  <div class="visit-grid">
+    <div>
+      <div class="info-row"><span>Address</span><span>Main Market, Gurh, Rewa (M.P.)</span></div>
+      <div class="info-row"><span>Phone</span><span>+91 81098 88789</span></div>
+      <div class="info-row"><span>Hours</span><span>11:00 AM – 10:00 PM, Daily</span></div>
+      <div class="info-row"><span>Orders</span><span>Dine-in &amp; Takeaway</span></div>
+      <form>
+        <input type="text" placeholder="Your name" aria-label="Your name">
+        <input type="tel" placeholder="Phone number" aria-label="Phone number">
+        <input type="text" placeholder="What would you like to order?" aria-label="Order details">
+        <textarea placeholder="Anything else we should know?" aria-label="Additional notes"></textarea>
+        <button type="button" class="btn btn-solid send-btn">Send Order Request</button>
+      </form>
+    </div>
+    <div class="map-box">
+      <div class="map-pin">
+        <div class="dot"></div>
+        <div style="font-size:0.85rem; color:var(--muted); font-family:'Poppins';">Main Market, Gurh, Rewa</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo baloo">Lazeez <span style="color:var(--mustard);">Fast Food Corner</span></div>
+  <div class="foot-links">
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#visit">Contact</a>
+  </div>
+  <div>© 2026 Lazeez Fast Food Corner, Gurh. Owned by Jittu Gupta.</div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 40));
+
+  const tabs = document.querySelectorAll('.menu-tab');
+  const panels = document.querySelectorAll('.menu-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`.menu-panel[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced){
+    const steamContainer = document.getElementById('steam');
+    for(let i=0;i<18;i++){
+      const p = document.createElement('div');
+      p.className = 'puff';
+      const size = 20 + Math.random()*40;
+      p.style.width = size+'px';
+      p.style.height = size+'px';
+      p.style.left = (Math.random()*100)+'%';
+      const duration = 8 + Math.random()*8;
+      p.style.animationDuration = duration+'s';
+      p.style.animationDelay = (Math.random()*duration)+'s';
+      steamContainer.appendChild(p);
+    }
+  }
+
+  document.querySelector('.send-btn').addEventListener('click', () => {
+    const btn = document.querySelector('.send-btn');
+    btn.textContent = 'Request Sent ✓';
+    setTimeout(() => { btn.textContent = 'Send Order Request'; }, 2500);
+  });
+</script>
+
+</body>
+</html>
